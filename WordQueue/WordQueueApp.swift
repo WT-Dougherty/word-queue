@@ -9,6 +9,7 @@ import SwiftUI
 
 @main
 struct WordQueueApp: App {
+    // TODO: add routing logic for case when less than 5 active words
     let persistenceController = PersistenceController.shared
 
     var body: some Scene {
@@ -18,3 +19,4 @@ struct WordQueueApp: App {
         }
     }
 }
+

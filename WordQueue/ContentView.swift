@@ -6,81 +6,67 @@
 //
 
 import SwiftUI
-import CoreData
+
+struct Word: Identifiable {
+    let word: String
+    let definition: String
+    let id = UUID()
+}
+
+struct WordRow: View {
+    let word: String
+    let definition: String
+    
+    var body: some View {
+        HStack {
+            Text(word)
+            Text(definition)
+            Spacer()
+        }
+    }
+    
+}
 
 struct ContentView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Item.timestamp, ascending: true)],
-        animation: .default)
-    private var items: FetchedResults<Item>
-
+    @State private var addedWords: [Word] = [
+        Word(word: "Word1", definition: "Def1"),
+        Word(word: "Word2", definition: "Def2"),
+        Word(word: "Word3", definition: "Def3"),
+        Word(word: "Word4", definition: "Def4"),
+        Word(word: "Word5", definition: "Def5")
+    ]
+    
+    func addWord() {
+        addedWords.append(Word(word: "New Word", definition: "New Definition"))
+    }
+    
     var body: some View {
-        NavigationView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp!, formatter: itemFormatter)")
-                    } label: {
-                        Text(item.timestamp!, formatter: itemFormatter)
-                    }
+        VStack {
+            Text("WordQueue")
+                .font(.title)
+                .foregroundStyle(.blue)
+                .padding()
+            Text("Please Add 10 Words to Start Studying")
+                .padding()
+            
+            VStack {
+                Button(action: addWord) {
+                    Text("Add Word")
                 }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
+                List(addedWords) {
+                    WordRow(word: $0.word, definition: $0.definition)
+
+                    
                 }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
+                
             }
-            Text("Select an item")
+            
+            
         }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(context: viewContext)
-            newItem.timestamp = Date()
-
-            do {
-                try viewContext.save()
-            } catch {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-                let nsError = error as NSError
-                fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
-            }
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            offsets.map { items[$0] }.forEach(viewContext.delete)
-
-            do {
-                try viewContext.save()
-            } catch {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-                let nsError = error as NSError
-                fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
-            }
-        }
+        .padding()
     }
 }
 
-private let itemFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateStyle = .short
-    formatter.timeStyle = .medium
-    return formatter
-}()
-
 #Preview {
-    ContentView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+    ContentView()
 }

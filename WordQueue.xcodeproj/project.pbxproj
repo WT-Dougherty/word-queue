@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		6CBD3D8E2F182E21002EC64C /* WordQueue.md in Resources */ = {isa = PBXBuildFile; fileRef = 6CBD3D8D2F182E21002EC64C /* WordQueue.md */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		6CBD3D712F182E0A002EC64C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -27,6 +31,7 @@
 		6CBD3D5E2F182E09002EC64C /* WordQueue.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WordQueue.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6CBD3D702F182E0A002EC64C /* WordQueueTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WordQueueTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6CBD3D7A2F182E0A002EC64C /* WordQueueUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WordQueueUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6CBD3D8D2F182E21002EC64C /* WordQueue.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = WordQueue.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -79,6 +84,7 @@
 				6CBD3D732F182E0A002EC64C /* WordQueueTests */,
 				6CBD3D7D2F182E0A002EC64C /* WordQueueUITests */,
 				6CBD3D5F2F182E09002EC64C /* Products */,
+				6CBD3D8D2F182E21002EC64C /* WordQueue.md */,
 			);
 			sourceTree = "<group>";
 		};
@@ -212,6 +218,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6CBD3D8E2F182E21002EC64C /* WordQueue.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
