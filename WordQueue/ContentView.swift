@@ -39,6 +39,9 @@ struct ContentView: View {
     func addWord() {
         addedWords.append(Word(word: "New Word", definition: "New Definition"))
     }
+    func goHome() {
+        return
+    }
     
     var body: some View {
         VStack {
@@ -50,8 +53,14 @@ struct ContentView: View {
                 .padding()
             
             VStack {
-                Button(action: addWord) {
-                    Text("Add Word")
+                if (addedWords.count < 7) {
+                    Button(action: addWord) {
+                        Text("Add Word")
+                    }
+                } else {
+                    Button(action: goHome) {
+                        Text("Start").foregroundStyle(.green)
+                    }
                 }
                 List(addedWords) {
                     WordRow(word: $0.word, definition: $0.definition)
