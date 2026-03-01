@@ -22,5 +22,3 @@ To add new words, I will use the Merriam Webster Dictionary API. My Merriam Webs
 
 The app is simple. Upon the initial launch, you are prompted to add 7 initial words (UI element INIT). Once these are added, You are directed to the homescreen (UI element HOME). There will be options to add new words, start a new session, edit existing words, and view your mastered words.
 The algorithm that dictates the frequency at which the user sees a word is the _Lietner System_. When users start a new session, they will be presented with a flashcard (UI element FLASH_FRONT). The flashcard will include the word, a dropdown for part of speech, and a text input box where you are prompted to give the definition. There will be a submit button for the user to press once they have selected a part of speech and written the definition. This button will cause the card to flip, revealing the backside of the card (UI element FLASH_BACK). Once the user evaluates their response, the next card will be presented. Once all words for a given session are presented, we are brought back to the homescreen.
-
-**DESCRIPTION FOR THE LIETNER SYSTEM**
