@@ -9,10 +9,10 @@ import SwiftUI
 
 struct FlashcardBack: View {
     @EnvironmentObject private var sessionStrategy: SessionStrategy
-    @Environment(\.dismiss) private var dismiss
 
     let word: Word
     let userAnswer: String
+    let onCardAnswered: () -> Void
 
     var body: some View {
         VStack(spacing: 20) {
@@ -56,7 +56,7 @@ struct FlashcardBack: View {
                 Button("Incorrect") {
                     sessionStrategy.moveBack(word)
                     sessionStrategy.advanceToNextCard()
-                    dismiss()
+                    onCardAnswered()
                 }
                 .buttonStyle(.bordered)
                 .tint(.red)
@@ -64,14 +64,13 @@ struct FlashcardBack: View {
                 Button("Correct") {
                     sessionStrategy.moveUp(word)
                     sessionStrategy.advanceToNextCard()
-                    dismiss()
+                    onCardAnswered()
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.green)
             }
         }
         .padding()
-        .navigationBarBackButtonHidden(true)
         .navigationTitle("Result")
     }
 }
