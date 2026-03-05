@@ -10,22 +10,27 @@ import CoreData
 struct PersistenceController {
     static let shared = PersistenceController()
 
+    var viewContext: NSManagedObjectContext {
+        container.viewContext
+    }
+
     @MainActor
     static let preview: PersistenceController = {
         let result = PersistenceController(inMemory: true)
-        let viewContext = result.container.viewContext
-        for _ in 0..<10 {
-            let newItem = Item(context: viewContext)
-            newItem.timestamp = Date()
+        let context = result.container.viewContext
+        let samples = [
+            ("ephemeral", "adjective", "lasting for a very short time"),
+            ("melancholy", "noun", "a feeling of pensive sadness"),
+            ("ubiquitous", "adjective", "present everywhere at the same time"),
+            ("eloquent", "adjective", "fluent or persuasive in speaking"),
+            ("tenacious", "adjective", "holding firm to a course of action"),
+            ("serendipity", "noun", "the occurrence of events by chance in a happy way"),
+            ("resilient", "adjective", "able to recover quickly from difficulties"),
+        ]
+        for (w, pos, def) in samples {
+            result.addWord(word: w, partOfSpeech: pos, definition: def, context: context)
         }
-        do {
-            try viewContext.save()
-        } catch {
-            // Replace this implementation with code to handle the error appropriately.
-            // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-            let nsError = error as NSError
-            fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
-        }
+        result.save(context: context)
         return result
     }()
 
@@ -36,22 +41,90 @@ struct PersistenceController {
         if inMemory {
             container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
         }
-        container.loadPersistentStores(completionHandler: { (storeDescription, error) in
+        container.loadPersistentStores { _, error in
             if let error = error as NSError? {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-
-                /*
-                 Typical reasons for an error here include:
-                 * The parent directory does not exist, cannot be created, or disallows writing.
-                 * The persistent store is not accessible, due to permissions or data protection when the device is locked.
-                 * The device is out of space.
-                 * The store could not be migrated to the current model version.
-                 Check the error message to determine what the actual problem was.
-                 */
-                fatalError("Unresolved error \(error), \(error.userInfo)")
+                print("Core Data store error: \(error), \(error.userInfo)")
             }
-        })
+        }
         container.viewContext.automaticallyMergesChangesFromParent = true
+    }
+
+    @discardableResult
+    func addWord(word: String, partOfSpeech: String, definition: String, context: NSManagedObjectContext? = nil) -> Word {
+        let ctx = context ?? viewContext
+        let newWord = Word(context: ctx)
+        newWord.word = word
+        newWord.partOfSpeech = partOfSpeech
+        newWord.definition = definition
+        newWord.bucket = 0
+        newWord.createdDate = Date()
+        save(context: ctx)
+        return newWord
+    }
+
+    func loadWords(forSession sessionNumber: Int32) -> [Word] {
+        let ctx = viewContext
+        let request = NSFetchRequest<Word>(entityName: "Word")
+        var bucketPredicates: [NSPredicate] = []
+        for i in 0...10 {
+            if sessionNumber % Int32(i + 1) == 0 {
+                bucketPredicates.append(NSPredicate(format: "bucket == %d", i))
+            }
+        }
+        guard !bucketPredicates.isEmpty else { return [] }
+        request.predicate = NSCompoundPredicate(orPredicateWithSubpredicates: bucketPredicates)
+        do {
+            return try ctx.fetch(request)
+        } catch {
+            print("loadWords error: \(error)")
+            return []
+        }
+    }
+
+    func updateWordBucket(_ word: Word, newBucket: Int16) {
+        word.bucket = newBucket
+        word.lastReviewDate = Date()
+        save(context: word.managedObjectContext ?? viewContext)
+    }
+
+    func deleteWord(_ word: Word) {
+        let ctx = word.managedObjectContext ?? viewContext
+        ctx.delete(word)
+        save(context: ctx)
+    }
+
+    @discardableResult
+    func getOrCreateSession(context: NSManagedObjectContext? = nil) -> Session {
+        let ctx = context ?? viewContext
+        let request = NSFetchRequest<Session>(entityName: "Session")
+        request.fetchLimit = 1
+        if let existing = try? ctx.fetch(request).first {
+            return existing
+        }
+        let session = Session(context: ctx)
+        session.sessionNumber = 0
+        save(context: ctx)
+        return session
+    }
+
+    func incrementSession() {
+        let session = getOrCreateSession()
+        session.sessionNumber += 1
+        save()
+    }
+
+    func save(context: NSManagedObjectContext? = nil) {
+        let ctx = context ?? viewContext
+        guard ctx.hasChanges else { return }
+        do {
+            try ctx.save()
+        } catch {
+            print("Save error: \(error)")
+        }
+    }
+
+    func wordCount() -> Int {
+        let request = NSFetchRequest<Word>(entityName: "Word")
+        return (try? viewContext.count(for: request)) ?? 0
     }
 }
