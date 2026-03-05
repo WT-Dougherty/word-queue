@@ -4,7 +4,7 @@ This document describes the Merriam-Webster Dictionary API used by WordQueue to 
 
 ## Overview
 
-- **API Endpoint**: `https://www.merriam-webster.com/api/v1`
+- **API Endpoint**: `https://www.dictionaryapi.com/api/v3/references/collegiate/json/{word}?key={key}`
 - **Authentication**: API key passed as query parameter `key`
 - **Format**: JSON
 - **Rate Limiting**: Varies by tier (free tier: ~1000 requests/day)
