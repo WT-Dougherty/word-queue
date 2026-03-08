@@ -24,7 +24,7 @@ struct HomeScreen: View {
                     isStudying = true
                 } label: {
                     Text("Start Session")
-                        .frame(maxWidth: .infinity)
+                        
                 }
                 .buttonStyle(.borderedProminent)
                 .padding(.horizontal)
