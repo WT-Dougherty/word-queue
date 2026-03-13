@@ -78,7 +78,7 @@
          <EnvironmentVariable
             key = "DICTIONARY_API_KEY"
             value = "b318875c-3ba8-4393-8521-e5ed9540bc5b"
-            isEnabled = "YES">
+            isEnabled = "NO">
          </EnvironmentVariable>
       </EnvironmentVariables>
    </LaunchAction>

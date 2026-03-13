@@ -187,13 +187,11 @@ struct DictionaryServiceTests {
     func parseResponseValidJSON() {
         let service = DictionaryService()
         let json = """
-        [
-          {
-            "hwi": { "hw": "apple" },
-            "fl": "noun",
-            "shortdef": ["the usually round fruit of a tree of the rose family"]
-          }
-        ]
+        {
+          "word": "apple",
+          "partOfSpeech": "noun",
+          "definition": "the usually round fruit of a tree of the rose family"
+        }
         """.data(using: .utf8)!
 
         let result = service.parseResponse(data: json)
@@ -203,10 +201,12 @@ struct DictionaryServiceTests {
         #expect(result?.definition == "the usually round fruit of a tree of the rose family")
     }
 
-    @Test("parseResponse returns nil for empty array")
-    func parseResponseEmptyArray() {
+    @Test("parseResponse returns nil for missing fields")
+    func parseResponseMissingFields() {
         let service = DictionaryService()
-        let json = "[]".data(using: .utf8)!
+        let json = """
+        { "word": "apple" }
+        """.data(using: .utf8)!
         let result = service.parseResponse(data: json)
         #expect(result == nil)
     }
@@ -217,20 +217,5 @@ struct DictionaryServiceTests {
         let json = "not json at all".data(using: .utf8)!
         let result = service.parseResponse(data: json)
         #expect(result == nil)
-    }
-
-    @Test("hasAPIKey is false when no key is set in environment")
-    func hasAPIKeyFalseWhenMissing() {
-        // In test environment, DICTIONARY_API_KEY is typically not set
-        // DictionaryService reads from ProcessInfo.processInfo.environment
-        // Since we can't set env vars at runtime, verify the logic works for empty key
-        let service = DictionaryService()
-        // The test environment likely has no key, so hasAPIKey == false
-        // If the key IS set in the test environment, this test is a no-op
-        if ProcessInfo.processInfo.environment["DICTIONARY_API_KEY"] == nil {
-            #expect(service.hasAPIKey == false)
-        } else {
-            #expect(service.hasAPIKey == true)
-        }
     }
 }

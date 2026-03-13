@@ -123,25 +123,19 @@ class SessionStrategy {
 }
 ```
 
-**`DictionaryService.swift`** — Merriam-Webster API integration
+**`DictionaryService.swift`** — Word lookup via WordQueue Agent API
 
 ```swift
 class DictionaryService {
-    private let apiKey: String
-
-    init(apiKey: String = ProcessInfo.processInfo.environment["DICTIONARY_API_KEY"] ?? "") {
-        self.apiKey = apiKey
-    }
-
-    func searchWord(_ term: String) async -> Word? {
-        // Fetch from https://www.merriam-webster.com/api/...
-        // Parse JSON response
-        // Return Word object or nil if not found
+    func searchWord(_ term: String) async -> DictionaryResult? {
+        // POST { "word": term } to https://word-queue-agent.vercel.app/word
+        // Response: { "word": "...", "partOfSpeech": "...", "definition": "..." }
+        // Returns DictionaryResult or nil if not found
     }
 }
 ```
 
-See `DictAPI.md` for API response structure.
+No API key required. `parseResponse(data:)` is synchronous and independently testable.
 
 #### 4. UI Layer
 
@@ -273,17 +267,13 @@ Uses Swift's `Testing` framework (not XCTest):
 
 ## Configuration
 
-### Merriam-Webster API Key
+### Word Lookup API
 
-1. Get API key from [Merriam-Webster Developer](https://www.dictionaryapi.com/)
-2. Store in `.env` (gitignored):
-   ```
-   DICTIONARY_API_KEY=your_key_here
-   ```
-3. In Xcode build settings or at runtime:
-   ```swift
-   let apiKey = ProcessInfo.processInfo.environment["DICTIONARY_API_KEY"] ?? ""
-   ```
+Word definitions are fetched from the WordQueue Agent API — no API key required.
+
+- **Endpoint**: `POST https://word-queue-agent.vercel.app/word`
+- **Request body**: `{ "word": "some word" }`
+- **Response**: `{ "word": "...", "partOfSpeech": "...", "definition": "..." }`
 
 ### App Initialization
 
@@ -359,10 +349,8 @@ Uses Swift's `Testing` framework (not XCTest):
 
 ### API Integration Issues
 
-- Verify `DICTIONARY_API_KEY` environment variable is set
-- Check API quota limits (Merriam-Webster has rate limits)
 - Log response status codes and JSON parsing errors
-- Test with hardcoded mock responses first
+- Test `parseResponse(data:)` with hardcoded mock responses before testing network calls
 
 ### SwiftUI Refreshing Issues
 
