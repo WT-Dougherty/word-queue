@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**WordQueue** is an iOS vocabulary learning app built in Swift/SwiftUI. It uses the **Leitner System** (12-bucket spaced repetition), the **Merriam-Webster Dictionary API** for definitions, and **Core Data** for local persistence. No backend or authentication required.
+**WordQueue** is an iOS vocabulary learning app built in Swift/SwiftUI. It uses the **Leitner System** (8-bucket spaced repetition), the WordQueue Agent API for definitions, and **Core Data** for local persistence. No backend or authentication required.
 
 See `AGENTS.md` for the full implementation roadmap.
 
@@ -28,15 +28,15 @@ Unit tests use Swift's **`Testing` framework** (`@Test` macros and `#expect()` a
 ## Architecture
 
 ### Data Layer — `Persistence.swift`
-Singleton `PersistenceController` wrapping `NSPersistentContainer`. CRUD methods: `addWord`, `loadWords(forSession:)`, `updateWordBucket`, `deleteWord`, `getOrCreateSession`, `incrementSession`. `loadWords(forSession:)` builds OR-predicate from all buckets `i` (0–10) where `sessionNumber % (i + 1) == 0`.
+Singleton `PersistenceController` wrapping `NSPersistentContainer`. CRUD methods: `addWord`, `loadWords(forSession:)`, `updateWordBucket`, `deleteWord`, `getOrCreateSession`, `incrementSession`. `loadWords(forSession:)` builds OR-predicate from all buckets `i` (0–6) where `sessionNumber % (i + 1) == 0`.
 
 ### Core Data Model — `WordQueue.xcdatamodeld`
-- **`Word`** entity: `word` (String), `partOfSpeech` (String), `definition` (String), `bucket` (Int16, 0–11), `createdDate` (Date), `lastReviewDate` (Date, optional)
+- **`Word`** entity: `word` (String), `partOfSpeech` (String), `definition` (String), `bucket` (Int16, 0–7), `createdDate` (Date), `lastReviewDate` (Date, optional)
 - **`Session`** entity: `sessionNumber` (Int32) — singleton record created at app launch via `getOrCreateSession()`
 - `codeGenerationType="class"` — Xcode auto-generates NSManagedObject subclasses; String attributes are `String?` even if marked required in the model editor
 
 ### Business Logic
-- **`SessionStrategy.swift`**: `ObservableObject`. Holds `sessionWords: [Word]`, `currentIndex: Int`. `loadSession()` fetches words for current session number. `moveUp(_:)` → `min(bucket+1, 11)`. `moveBack(_:)` → bucket 0. `endSession()` calls `incrementSession()`.
+- **`SessionStrategy.swift`**: `ObservableObject`. Holds `sessionWords: [Word]`, `currentIndex: Int`. `loadSession()` fetches words for current session number. `moveUp(_:)` → `min(bucket+1, 7)`. `moveBack(_:)` → bucket 0. `endSession()` calls `incrementSession()`.
 - **`DictionaryService.swift`**: `ObservableObject`. POSTs `{ "word": term }` to `https://word-queue-agent.vercel.app/word`. No API key required. `searchWord(_:)` is `async`. `parseResponse(data:)` is synchronous and testable. Response shape: `{ "word", "partOfSpeech", "definition" }`.
 
 ### UI Layer

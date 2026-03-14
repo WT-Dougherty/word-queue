@@ -11,7 +11,7 @@ import CoreData
 struct LearnedWordsScreen: View {
     @FetchRequest(
         sortDescriptors: [NSSortDescriptor(keyPath: \Word.lastReviewDate, ascending: false)],
-        predicate: NSPredicate(format: "bucket == 11"),
+        predicate: NSPredicate(format: "bucket == 7"),
         animation: .default
     )
     private var learnedWords: FetchedResults<Word>
@@ -23,7 +23,7 @@ struct LearnedWordsScreen: View {
                     Text("No mastered words yet")
                         .font(.headline)
                         .foregroundColor(.secondary)
-                    Text("Words reach this list after progressing through all 11 buckets.")
+                    Text("Words reach this list after sufficent consecutive correct answers.")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)

@@ -37,7 +37,7 @@ class SessionStrategy: ObservableObject {
     }
 
     func moveUp(_ word: Word) {
-        let newBucket = min(word.bucket + 1, 11)
+        let newBucket = min(word.bucket + 1, 7)
         persistenceController.updateWordBucket(word, newBucket: newBucket)
     }
 

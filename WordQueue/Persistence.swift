@@ -66,7 +66,7 @@ struct PersistenceController {
         let ctx = viewContext
         let request = NSFetchRequest<Word>(entityName: "Word")
         var bucketPredicates: [NSPredicate] = []
-        for i in 0...10 {
+        for i in 0...6 {
             if sessionNumber % Int32(i + 1) == 0 {
                 bucketPredicates.append(NSPredicate(format: "bucket == %d", i))
             }

@@ -14,7 +14,7 @@ struct WordManagementScreen: View {
 
     @FetchRequest(
         sortDescriptors: [NSSortDescriptor(keyPath: \Word.createdDate, ascending: true)],
-        predicate: NSPredicate(format: "bucket < 11"),
+        predicate: NSPredicate(format: "bucket < 7"),
         animation: .default
     )
     private var activeWords: FetchedResults<Word>

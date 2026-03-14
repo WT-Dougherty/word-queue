@@ -46,16 +46,16 @@ struct LeitnerAlgorithmTests {
         #expect(!pc.loadWords(forSession: 6).isEmpty)
     }
 
-    @Test("Bucket 11 (mastered) is never included in sessions")
-    func bucket11NeverIncluded() {
+    @Test("Bucket 7 (mastered) is never included in sessions")
+    func bucket7NeverIncluded() {
         let pc = PersistenceController(inMemory: true)
         let ctx = pc.viewContext
         let word = pc.addWord(word: "mastered", partOfSpeech: "noun", definition: "fully learned", context: ctx)
-        word.bucket = 11
+        word.bucket = 7
         pc.save(context: ctx)
 
         for session in Int32(0)...Int32(20) {
-            #expect(pc.loadWords(forSession: session).isEmpty, "Session \(session): bucket 11 should never appear")
+            #expect(pc.loadWords(forSession: session).isEmpty, "Session \(session): bucket 7 should never appear")
         }
     }
 }
@@ -153,16 +153,16 @@ struct SessionStrategyTests {
         #expect(word.bucket == 1)
     }
 
-    @Test("moveUp caps bucket at 11")
-    func moveUpCapsAt11() {
+    @Test("moveUp caps bucket at 7")
+    func moveUpCapsAt7() {
         let pc = PersistenceController(inMemory: true)
         let ctx = pc.viewContext
         let word = pc.addWord(word: "peak", partOfSpeech: "noun", definition: "the top", context: ctx)
-        word.bucket = 11
+        word.bucket = 7
         pc.save(context: ctx)
         let strategy = SessionStrategy(persistenceController: pc)
         strategy.moveUp(word)
-        #expect(word.bucket == 11)
+        #expect(word.bucket == 7)
     }
 
     @Test("moveBack resets bucket to 0")
